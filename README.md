@@ -1,8 +1,17 @@
-# Products Service - E-commerce Microservice
+<p align="center"><img src="./.github/assets/header.svg" width="100%" alt="product-service. The product catalogue: search, images and stock levels, with a Redis cache in front of MongoDB."/></p>
+
+<p align="center">
+  <a href="https://github.com/Yousefa7medmaher/microservices-devops-lab"><img src="./.github/assets/nav-lab.svg" height="31" alt="DevOps lab"/></a>
+  <a href="https://github.com/Yousefa7medmaher/auth-service"><img src="./.github/assets/nav-auth.svg" height="31" alt="auth-service"/></a>
+  <a href="https://github.com/Yousefa7medmaher/product-service"><img src="./.github/assets/nav-product.svg" height="31" alt="product-service (you are here)"/></a>
+  <a href="https://github.com/Yousefa7medmaher/cart-service"><img src="./.github/assets/nav-cart.svg" height="31" alt="cart-service"/></a>
+  <a href="https://github.com/Yousefa7medmaher/order-service"><img src="./.github/assets/nav-order.svg" height="31" alt="order-service"/></a>
+  <a href="https://github.com/Yousefa7medmaher/reusable-workflows"><img src="./.github/assets/nav-workflows.svg" height="31" alt="Workflows"/></a>
+</p>
 
 A complete, production-ready Node.js microservice for managing products in an e-commerce system. Built with Express, MongoDB, Redis, and Cloudinary integration.
 
-## 🚀 Features
+## <img src="./.github/assets/icon-features.svg" width="30" align="top" alt=""/> Features
 
 - **Full CRUD Operations**: Create, Read, Update, Delete products
 - **Image Upload**: Cloudinary integration for image storage and optimization
@@ -14,19 +23,19 @@ A complete, production-ready Node.js microservice for managing products in an e-
 - **Input Validation**: Robust validation for all inputs and file uploads
 - **Clean Architecture**: Separation of concerns with controllers, services, models
 
-## 📋 Prerequisites
+## <img src="./.github/assets/icon-docs.svg" width="30" align="top" alt=""/> Prerequisites
 
 - Node.js (v16 or higher)
 - MongoDB (local or MongoDB Atlas)
 - Redis (local or Redis Cloud)
 - Cloudinary account for image uploads
 
-## 🛠️ Installation
+## <img src="./.github/assets/icon-install.svg" width="30" align="top" alt=""/> Installation
 
 1. **Clone the repository**
    ```bash
-   git clone <repository-url>
-   cd products-service
+   git clone https://github.com/Yousefa7medmaher/product-service
+   cd product-service
    ```
 
 2. **Install dependencies**
@@ -59,7 +68,7 @@ A complete, production-ready Node.js microservice for managing products in an e-
    npm start
    ```
 
-## 📚 API Documentation
+## <img src="./.github/assets/icon-api.svg" width="30" align="top" alt=""/> API Documentation
 
 ### Base URL
 ```
@@ -124,7 +133,7 @@ Form Data:
 DELETE /api/products/:id
 ```
 
-## 🏗️ Architecture
+## <img src="./.github/assets/icon-architecture.svg" width="30" align="top" alt=""/> Architecture
 
 ```
 src/
@@ -149,7 +158,7 @@ src/
     └── response.util.js   # Response formatting
 ```
 
-## 🔧 Configuration
+## <img src="./.github/assets/icon-config.svg" width="30" align="top" alt=""/> Configuration
 
 ### Environment Variables
 
@@ -163,7 +172,7 @@ src/
 | `CLOUDINARY_API_KEY` | Cloudinary API key | Required |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret | Required |
 
-## 🚦 Testing
+## <img src="./.github/assets/icon-test.svg" width="30" align="top" alt=""/> Testing
 
 ### Manual Testing with cURL
 
@@ -189,7 +198,7 @@ src/
    curl "http://localhost:3000/api/products/search?q=test"
    ```
 
-## 🔒 Security Features
+## <img src="./.github/assets/icon-security.svg" width="30" align="top" alt=""/> Security Features
 
 - Input validation and sanitization
 - File type and size restrictions
@@ -198,7 +207,7 @@ src/
 - Error message sanitization in production
 - Graceful error handling
 
-## 📊 Performance Features
+## <img src="./.github/assets/icon-performance.svg" width="30" align="top" alt=""/> Performance Features
 
 - Redis caching with configurable TTL
 - Database query optimization with indexes
@@ -206,7 +215,7 @@ src/
 - Connection pooling
 - Graceful shutdown handling
 
-## 🐳 Docker Support
+## <img src="./.github/assets/icon-docker.svg" width="30" align="top" alt=""/> Docker Support
 
 A Dockerfile is included for containerization:
 
@@ -215,7 +224,7 @@ docker build -t products-service .
 docker run -p 3000:3000 --env-file .env products-service
 ```
 
-## 📝 Logging
+## <img src="./.github/assets/icon-logs.svg" width="30" align="top" alt=""/> Logging
 
 The service includes comprehensive logging:
 - Request/response logging in development
@@ -223,7 +232,7 @@ The service includes comprehensive logging:
 - Connection status logging
 - Performance metrics logging
 
-## 🤝 Contributing
+## <img src="./.github/assets/icon-people.svg" width="30" align="top" alt=""/> Contributing
 
 1. Fork the repository
 2. Create a feature branch
@@ -231,11 +240,11 @@ The service includes comprehensive logging:
 4. Add tests if applicable
 5. Submit a pull request
 
-## 📄 License
+## <img src="./.github/assets/icon-license.svg" width="30" align="top" alt=""/> License
 
 This project is licensed under the ISC License.
 
-## 👨‍💻 Author
+## <img src="./.github/assets/icon-people.svg" width="30" align="top" alt=""/> Author
 
 Yousef Ahmed Elazaly
 
