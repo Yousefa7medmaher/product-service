@@ -13,3 +13,4 @@ stringData:
   CLOUDINARY_API_SECRET: "CHANGE_ME"
   CLOUDINARY_URL: "CHANGE_ME"
   REDIS_URL: "CHANGE_ME"
+  INTERNAL_SERVICE_KEY: "CHANGE_ME" # same value as in order-service
