@@ -57,6 +57,7 @@ A complete, production-ready Node.js microservice for managing products in an e-
    CLOUDINARY_CLOUD_NAME=your_cloud_name
    CLOUDINARY_API_KEY=your_api_key
    CLOUDINARY_API_SECRET=your_api_secret
+   INTERNAL_SERVICE_KEY=same_value_as_in_order_service
    ```
 
 4. **Start the service**

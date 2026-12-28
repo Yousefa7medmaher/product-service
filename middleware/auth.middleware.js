@@ -1,5 +1,6 @@
 // middlewares/auth.middleware.js
 import axios from 'axios';
+import crypto from 'crypto';
 
 export const authenticateRole = (allowedRoles = []) => {
   return async (req, res, next) => {
@@ -22,4 +23,22 @@ export const authenticateRole = (allowedRoles = []) => {
       return res.status(401).json({ message: 'Unauthorized', error: error.response?.data || error.message });
     }
   };
+};
+
+const isServiceKeyValid = (key) => {
+  const expected = process.env.INTERNAL_SERVICE_KEY;
+  if (!expected || !key) return false; // no key configured means no service access
+  const a = crypto.createHash('sha256').update(String(key)).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+};
+
+/**
+ * Lets another service in with the shared key (x-service-key header).
+ * Any other caller must have one of the allowed roles.
+ */
+export const authenticateServiceOrRole = (allowedRoles = []) => {
+  const checkRole = authenticateRole(allowedRoles);
+  return (req, res, next) =>
+    isServiceKeyValid(req.headers['x-service-key']) ? next() : checkRole(req, res, next);
 };

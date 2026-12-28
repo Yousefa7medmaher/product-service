@@ -1,7 +1,7 @@
 import express from 'express';
 import productController from '../controllers/product.controller.js';
 import upload, { logFileUpload } from '../middleware/multer.middleware.js';
-import { authenticateRole } from '../middleware/auth.middleware.js';
+import { authenticateRole, authenticateServiceOrRole } from '../middleware/auth.middleware.js';
 
 const router = express.Router();
 
@@ -44,7 +44,7 @@ router.patch('/:id/increase-stock',
 );
 
 router.patch('/:id/decrease-stock',
-    authenticateRole(['admin']),
+    authenticateServiceOrRole(['admin']), // order-service calls this after an order
     productController.decreaseStock
 );
 
