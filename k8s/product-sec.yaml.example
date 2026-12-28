@@ -1,0 +1,15 @@
+# Copy to k8s/product-sec.yaml, fill in your own values, and never commit the copy.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: product-secret
+  labels:
+    sec: product-sec-app
+type: Opaque
+stringData:
+  AUTH_SERVICE_URL: "http://auth-service:5000"
+  MONGO_URI: "CHANGE_ME"
+  CLOUDINARY_API_KEY: "CHANGE_ME"
+  CLOUDINARY_API_SECRET: "CHANGE_ME"
+  CLOUDINARY_URL: "CHANGE_ME"
+  REDIS_URL: "CHANGE_ME"

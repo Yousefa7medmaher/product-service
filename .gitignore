@@ -33,3 +33,7 @@ build/
 
 # Cache
 .cache/
+
+# Real Kubernetes secrets stay out of Git
+k8s/product-sec.yaml
+k8s/mongo-secret.yaml

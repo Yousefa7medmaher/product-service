@@ -251,3 +251,14 @@ Yousef Ahmed Elazaly
 ---
 
 **Note**: This is a production-ready microservice with comprehensive error handling, caching, and security features. Make sure to configure all environment variables properly before deployment.
+
+## <img src="./.github/assets/icon-security.svg" width="30" align="top" alt=""/> Kubernetes secrets
+
+Real secrets are not stored in this repository. Create them from the templates before applying the manifests:
+
+```bash
+cp k8s/product-sec.yaml.example k8s/product-sec.yaml
+cp k8s/mongo-secret.yaml.example k8s/mongo-secret.yaml
+# fill in your values, then
+kubectl apply -f k8s/ -n micro-app
+```
