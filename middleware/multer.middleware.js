@@ -106,7 +106,7 @@ export function handleMulterError(error, _req, res, next) {
     if (error instanceof multer.MulterError) {
         console.error('Multer Error:', error);
 
-        let message = 'File upload error';
+        let message;
         let statusCode = 400;
 
         switch (error.code) {

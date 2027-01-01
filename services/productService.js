@@ -36,7 +36,7 @@ async function uploadImagesToCloudinary(files, folder = 'products') {
         return imageUrls.filter(url => url);
     } catch (error) {
         console.error('Error uploading images to Cloudinary:', error);
-        throw new Error('Failed to upload images. Please try again.');
+        throw new Error('Failed to upload images. Please try again.', { cause: error });
     }
 }
 
@@ -44,7 +44,7 @@ async function deleteImagesFromCloudinary(imageUrls) {
     if (!imageUrls || imageUrls.length === 0) return;
 
     try {
-        const deletePromises = imageUrls.map(async (url) => {
+        const deletePromises = imageUrls.filter((url) => url.includes('res.cloudinary.com')).map(async (url) => {
             const publicId = url.split('/').slice(-2).join('/').split('.')[0];
             return cloudinary.uploader.destroy(publicId);
         });
@@ -54,35 +54,48 @@ async function deleteImagesFromCloudinary(imageUrls) {
     }
 }
 
+// An error that the error handler turns into this HTTP status
+function httpError(statusCode, message) {
+    return Object.assign(new Error(message), { statusCode });
+}
+
+// Form uploads send every field as text, JSON sends real numbers. Accept both.
+function toPrice(value) {
+    const price = Number(value);
+    if (value === '' || !Number.isFinite(price) || price < 0) throw httpError(400, 'Price must be a positive number');
+    return price;
+}
+
+function toStock(value) {
+    const stock = Number(value);
+    if (value === '' || !Number.isInteger(stock) || stock < 0) throw httpError(400, 'Stock must be a non-negative integer');
+    return stock;
+}
+
+// Uploaded files win. Otherwise the client may send image links.
+function toImageUrls(images) {
+    const list = [].concat(images ?? []).filter(Boolean);
+    if (!list.every((url) => typeof url === 'string' && /^https?:\/\//.test(url))) {
+        throw httpError(400, 'Images must be http or https links');
+    }
+    return list;
+}
+
 function isValidObjectId(id) {
     return mongoose.Types.ObjectId.isValid(id);
 }
 
 const productService = {
     // Create product
-    async createProduct(data, files) {
-        try {
-            if (!data.title || !data.description || data.price === undefined) {
-                throw new Error('Title, description, and price are required fields');
-            }
-            if (typeof data.price !== 'number' || data.price < 0) throw new Error('Price must be positive');
-
-            const imageUrls = files && files.length > 0 ? await uploadImagesToCloudinary(files) : [];
-
-            const productData = {
-                ...data,
-                images: imageUrls,
-                price: Number(data.price),
-                stock: data.stock !== undefined ? Number(data.stock) : 0
-            };
-
-            const product = new Product(productData);
-            return await product.save();
-        } catch (error) {
-            console.error('Error creating product:', error);
-            if (files && files.length > 0) deleteImagesFromCloudinary(await uploadImagesToCloudinary(files)).catch(console.error);
-            throw error;
+    async createProduct(data = {}, files) {
+        const { title, description, price, stock = 0, images } = data;
+        if (!title || !description || price === undefined) {
+            throw httpError(400, 'Title, description, and price are required fields');
         }
+        // Check everything before uploading, so a bad request leaves no images behind
+        const fields = { title, description, price: toPrice(price), stock: toStock(stock), images: toImageUrls(images) };
+        if (files?.length) fields.images = await uploadImagesToCloudinary(files);
+        return Product.create(fields);
     },
 
     async getProducts(options = {}) {
@@ -95,30 +108,23 @@ const productService = {
         return Product.findById(id).lean();
     },
 
-    async updateProduct(id, data, files) {
+    async updateProduct(id, data = {}, files) {
         if (!isValidObjectId(id)) throw new Error('Invalid product ID format');
-        const existingProduct = await Product.findById(id);
-        if (!existingProduct) return null;
+        const existing = await Product.findById(id);
+        if (!existing) return null;
 
-        const updateData = { ...data };
-        if (data.price !== undefined) {
-            if (typeof data.price !== 'number' || data.price < 0) throw new Error('Price must be positive');
-            updateData.price = Number(data.price);
-        }
-        if (data.stock !== undefined) {
-            if (!Number.isInteger(data.stock) || data.stock < 0) throw new Error('Stock must be a non-negative integer');
-            updateData.stock = Number(data.stock);
-        }
+        const update = {};
+        for (const field of ['title', 'description']) if (data[field] !== undefined) update[field] = data[field];
+        if (data.price !== undefined) update.price = toPrice(data.price);
+        if (data.stock !== undefined) update.stock = toStock(data.stock);
+        if (data.images !== undefined) update.images = toImageUrls(data.images);
 
-        if (files && files.length > 0) {
-            if (files.length > 10) throw new Error('Maximum 10 images allowed per product');
-            const newImageUrls = await uploadImagesToCloudinary(files);
-            const oldImages = existingProduct.images || [];
-            updateData.images = newImageUrls;
-            if (oldImages.length > 0) deleteImagesFromCloudinary(oldImages).catch(console.error);
+        if (files?.length) {
+            update.images = await uploadImagesToCloudinary(files);
+            deleteImagesFromCloudinary(existing.images).catch(console.error);
         }
 
-        return Product.findByIdAndUpdate(id, updateData, { new: true, runValidators: true });
+        return Product.findByIdAndUpdate(id, { $set: update }, { returnDocument: 'after', runValidators: true });
     },
 
     async deleteProduct(id) {
@@ -143,27 +149,23 @@ const productService = {
     },
 
     // **Stock management**
+    // One atomic update, not read-then-save: two orders at the same moment
+    // can never both take the last item.
     async increaseStock(productId, quantity) {
         if (!isValidObjectId(productId)) throw new Error('Invalid product ID');
-        if (quantity <= 0) throw new Error('Quantity must be positive');
-
-        const product = await Product.findById(productId);
-        if (!product) throw new Error('Product not found');
-
-        product.stock += quantity;
-        return product.save();
+        return Product.findByIdAndUpdate(productId, { $inc: { stock: quantity } }, { returnDocument: 'after' });
     },
 
     async decreaseStock(productId, quantity) {
         if (!isValidObjectId(productId)) throw new Error('Invalid product ID');
-        if (quantity <= 0) throw new Error('Quantity must be positive');
-
-        const product = await Product.findById(productId);
-        if (!product) throw new Error('Product not found');
-        if (quantity > product.stock) throw new Error('Insufficient stock');
-
-        product.stock -= quantity;
-        return product.save();
+        const product = await Product.findOneAndUpdate(
+            { _id: productId, stock: { $gte: quantity } },
+            { $inc: { stock: -quantity } },
+            { returnDocument: 'after' }
+        );
+        if (product) return product;
+        if (await Product.exists({ _id: productId })) throw httpError(409, 'Insufficient stock');
+        return null;
     }
 };
 

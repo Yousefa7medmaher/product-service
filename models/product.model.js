@@ -76,11 +76,10 @@ productSchema.index({ price: 1 });
 productSchema.index({ createdAt: -1 });
 
 // Pre-save middleware
-productSchema.pre('save', function(next) {
+productSchema.pre('save', function() {
     if (this.images && this.images.length > 0) {
         this.images = this.images.filter(url => url && typeof url === 'string' && url.trim().length > 0);
     }
-    next();
 });
 
 // Static methods

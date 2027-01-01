@@ -13,8 +13,9 @@ import response from '../utils/response.util.js';
  * @returns {string} Cache key
  */
 function generateProductsCacheKey(query = {}) {
-    const { limit = 50, skip = 0, sort = 'createdAt:-1' } = query;
-    return `products:${limit}:${skip}:${sort}`;
+    // Every parameter that changes the result has to be in the key
+    const { limit = 50, skip = 0, sort = 'createdAt:-1', search = '', minPrice = '', maxPrice = '' } = query;
+    return `products:${JSON.stringify([limit, skip, sort, search, minPrice, maxPrice])}`;
 }
 
 /**
@@ -27,10 +28,8 @@ async function invalidateProductCache(productId) {
         await cache.del(`product:${productId}`);
 
         // Delete products list cache (we could be more sophisticated here)
-        const keys = await cache.getKeys('products:*');
-        if (keys && keys.length > 0) {
-            await Promise.all(keys.map(key => cache.del(key)));
-        }
+        const keys = [...await cache.getKeys('products:*'), ...await cache.getKeys('search:*')];
+        await cache.delMultiple(keys);
     } catch (error) {
         console.error('Error invalidating cache:', error);
         // Don't throw error as cache invalidation failure shouldn't break the request
@@ -292,10 +291,10 @@ const ProductController = {
     async increaseStock(req, res, next) {
         try {
             const { id } = req.params;
-            const { quantity } = req.body;
+            const { quantity } = req.body || {};
 
-            if (!quantity || isNaN(quantity) || quantity <= 0) {
-                return response.error(res, 'Quantity must be a positive number', 400);
+            if (!Number.isInteger(quantity) || quantity <= 0) {
+                return response.error(res, 'Quantity must be a positive whole number', 400);
             }
 
             const product = await productService.increaseStock(id, Number(quantity));
@@ -325,10 +324,10 @@ const ProductController = {
     async decreaseStock(req, res, next) {
         try {
             const { id } = req.params;
-            const { quantity } = req.body;
+            const { quantity } = req.body || {};
 
-            if (!quantity || isNaN(quantity) || quantity <= 0) {
-                return response.error(res, 'Quantity must be a positive number', 400);
+            if (!Number.isInteger(quantity) || quantity <= 0) {
+                return response.error(res, 'Quantity must be a positive whole number', 400);
             }
 
             const product = await productService.decreaseStock(id, Number(quantity));
@@ -345,9 +344,6 @@ const ProductController = {
             console.error('Error decreasing stock:', error);
             if (error.message === 'Invalid product ID') {
                 return response.error(res, 'Invalid product ID', 400);
-            }
-            if (error.message === 'Insufficient stock') {
-                return response.error(res, 'Insufficient stock', 400);
             }
             next(error);
         }
