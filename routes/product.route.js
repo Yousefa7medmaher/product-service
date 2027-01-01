@@ -39,7 +39,7 @@ router.delete('/:id',
 
 // **Stock management routes** - protected (admin only)
 router.patch('/:id/increase-stock',
-    authenticateRole(['admin']),
+    authenticateServiceOrRole(['admin']), // order-service calls this when an order is cancelled
     productController.increaseStock
 );
 

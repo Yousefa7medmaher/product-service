@@ -1,46 +1,27 @@
 import { createClient } from 'redis';
- 
+
 const redisClient = createClient({
   url: process.env.REDIS_URL || 'redis://127.0.0.1:6379',
+  // While Redis is down, fail commands at once instead of queueing them
+  disableOfflineQueue: true,
   socket: {
-    reconnectStrategy: retries => {
-      if (retries > 5) {
-        console.error('Redis: Max retries reached');
-        return new Error('Redis connection failed');
-      }
-      return 1000;  
-    },
+    // Keep trying forever, at most every 10 seconds, so a Redis restart heals by itself
+    reconnectStrategy: (retries) => Math.min(500 * 2 ** retries, 10_000),
   },
 });
- 
+
+let down = false;
 redisClient.on('error', (err) => {
-  console.error('Redis Client Error:', err.message);
+  if (!down) console.warn('Redis unavailable, running without cache:', err.message || err.code);
+  down = true;
 });
- 
-redisClient.on('connect', () => {
-  console.log('  Redis client connecting...');
-});
-
 redisClient.on('ready', () => {
-  console.log('  Redis ready');
+  down = false;
+  console.log('Redis ready');
 });
- 
-export async function connectRedis() {
-  try {
-    if (!redisClient.isOpen) {
-      // Set a timeout for Redis connection
-      const connectPromise = redisClient.connect();
-      const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Redis connection timeout')), 5000);
-      });
 
-      await Promise.race([connectPromise, timeoutPromise]);
-    }
-    console.log('✅ Redis connected successfully');
-  } catch (err) {
-    console.warn('⚠️  Redis connection failed:', err.message);
-    console.warn('⚠️  Service will continue without Redis caching');
-  }
+export function connectRedis() {
+  redisClient.connect().catch((err) => console.warn('Redis connect stopped:', err.message));
 }
 
 export default redisClient;

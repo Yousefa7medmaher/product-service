@@ -17,8 +17,6 @@ yarn-error.log*
 .DS_Store
 Thumbs.db
 
-# Docker
-*.dockerignore
 docker-compose.override.yml
 
 # Build outputs (إذا عندك build folder)
